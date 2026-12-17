@@ -17,7 +17,7 @@ class TrainingsController < ProtectedController
 
   # POST /trainings
   def create
-    @training = current_user.trainings.build(training_params)
+    @training = Training.new(training_params)
 
     if @training.save
       render json: @training, status: :created, location: @training
