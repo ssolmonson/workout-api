@@ -59,7 +59,6 @@ class ExercisesController < OpenReadController
   def exercise_params
     params.require(:exercise).permit(:title,
                                      :description,
-                                     :category,
-                                     :user_id)
+                                     :category)
   end
 end
