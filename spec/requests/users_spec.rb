@@ -67,6 +67,54 @@ RSpec.describe 'Authentication API' do
       @user_id = JSON.parse(response.body)['user']['id']
     end
 
+    describe 'Authentication token security' do
+      it 'does not rotate the token after a failed login' do
+        user = User.find(@user_id)
+        original_token = user.token
+
+        post '/sign-in', params: {
+          credentials: user_params.merge(password: 'incorrect-password')
+        }
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(user.reload.token).to eq(original_token)
+      end
+
+      it 'rotates the token after a successful login' do
+        user = User.find(@user_id)
+        original_token = user.token
+
+        post '/sign-in', params: { credentials: user_params }
+
+        expect(response).to have_http_status(:ok)
+        expect(user.reload.token).not_to eq(original_token)
+      end
+
+      it 'rejects an expired token without rotating it' do
+        user = User.find(@user_id)
+        original_token = user.token
+
+        user.update_columns(updated_at: 8.days.ago)
+
+        get '/workouts', headers: headers
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(user.reload.token).to eq(original_token)
+      end
+
+      it 'does not rotate an expired token when reading a user' do
+        user = User.find(@user_id)
+        original_token = user.token
+
+        user.update_columns(updated_at: 8.days.ago)
+
+        retrieved_user = User.find(@user_id)
+
+        expect(retrieved_user.token).to eq(original_token)
+        expect(retrieved_user.updated_at).to be < 7.days.ago
+      end
+    end
+
     describe 'PATCH /change-password/' do
       def new_password_params
         {

@@ -13,9 +13,12 @@ class ApplicationController < ActionController::API
     token = begin
       Rails.application.message_verifier(:signed_token).verify(signed_token)
     rescue ActiveSupport::MessageVerifier::InvalidSignature
-      false
+      nil
     end
-    User.find_by token: token
+
+    user = User.find_by(token: token) if token.present?
+
+    user if user && !user.token_expired?
   end
 
   # Use Token Authentication

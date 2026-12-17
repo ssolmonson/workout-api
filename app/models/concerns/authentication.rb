@@ -3,19 +3,23 @@
 module Authentication
   extend ActiveSupport::Concern
 
+  TOKEN_LIFETIME = 7.days
+
   module ClassMethods
     def authenticate(email, password)
       user = find_by(email: email)
-      return unless user
-      user.send :new_token
-      user.authenticate password
+      return unless user && user.authenticate(password)
+      return unless user.send(:new_token)
+
+      user
     end
   end
 
   included do
     has_secure_password
+
     before_create :set_token
-    after_find :fix_up_token
+
     validates :email, uniqueness: true
     validates :email, presence: true
     validates :password_confirmation, presence: true, on: :create
@@ -23,6 +27,10 @@ module Authentication
 
   def logout
     new_token
+  end
+
+  def token_expired?
+    updated_at.nil? || updated_at < TOKEN_LIFETIME.ago
   end
 
   # FIXME: Do I need to validate that token doesn't exist? (improbable)
@@ -35,11 +43,5 @@ module Authentication
     update_columns(token: set_token, updated_at: Time.current)
   end
 
-  # expire old token
-  def fix_up_token
-    # FIXME: token age should be configurable
-    new_token if updated_at < 7.days.ago
-  end
-
-  private :set_token, :new_token, :fix_up_token
+  private :set_token, :new_token
 end

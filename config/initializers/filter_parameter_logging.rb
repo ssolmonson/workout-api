@@ -10,5 +10,7 @@ Rails.application.config.filter_parameters += [
     :authorization,
     :secret,
     :api_key,
-    :password_digest
+    :password_digest,
+    'passwords.old',
+    'passwords.new'
 ]
