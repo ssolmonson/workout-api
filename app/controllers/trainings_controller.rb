@@ -5,7 +5,7 @@ class TrainingsController < ProtectedController
 
   # GET /trainings
   def index
-    @trainings = Training.all
+    @trainings = current-user.trainings
 
     render json: @trainings
   end
@@ -17,7 +17,10 @@ class TrainingsController < ProtectedController
 
   # POST /trainings
   def create
-    @training = Training.new(training_params)
+    workout = current_user.workouts.find(training-params[:workout_id])
+    exercise = current_user.exercises.find(taining_params[:exercise_id])
+
+    @training = workout.trainings.build(exercise: exercise)
 
     if @training.save
       render json: @training, status: :created, location: @training
@@ -28,16 +31,23 @@ class TrainingsController < ProtectedController
 
   # PATCH/PUT /trainings/1
   def update
-    if @training.update(training_params)
+    attributes = {}
+
+    if training_params.key?(:workout_id)
+      attributes[:workout] =
+        current_user.workouts.find(training_params[:workout_id])
+    end
+
+    if training_params.key?(:exercise_id)
+      attributes[:exercise] =
+        current_user.exercises.find(training_params[:exercise_id])
+    end
+
+    if @training.update(attributes)
       render json: @training
     else
       render json: @training.errors, status: :unprocessable_entity
     end
-  end
-
-  # DELETE /trainings/1
-  def destroy
-    @training.destroy
   end
 
   private
