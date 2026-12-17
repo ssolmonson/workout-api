@@ -29,3 +29,9 @@ end
 group :production do
   gem 'rails_12factor', '~> 0.0.3'
 end
+
+# OpenTelemetry - distributed tracing
+# Versions constrained for Ruby 2.6.3 compatibility
+gem 'opentelemetry-sdk', '1.2.1'
+gem 'opentelemetry-exporter-otlp', '0.24.2'
+gem 'opentelemetry-instrumentation-rails', '0.25.0'
