@@ -46,4 +46,17 @@ Rails.application.configure do
   # Use an evented file watcher to asynchronously detect changes in source code,
   # routes, locales, etc. This feature depends on the listen gem.
   config.file_watcher = ActiveSupport::EventedFileUpdateChecker
+
+    # Include OpenTelemetry trace context in application logs.
+  config.log_tags = [
+    lambda do |_request|
+      context = OpenTelemetry::Trace.current_span.context
+
+      if context.valid?
+        "trace_id=#{context.trace_id.unpack1('H*')} " \
+        "span_id=#{context.span_id.unpack1('H*')}"
+      end
+    end
+  ]
+
 end
